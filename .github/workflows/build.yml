@@ -1,37 +1,25 @@
-
 name: Build APK
-
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
-
+    branches: [ main, master ]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Extract project
-        run: unzip MyLabelMaker.zip
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - uses: android-actions/setup-android@v3
-
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-
-      - name: Build APK
-        working-directory: MyLabelMaker
+      - name: Build debug APK
         run: gradle assembleDebug
-
       - uses: actions/upload-artifact@v4
         with:
           name: Y-Label-APK
-          path: MyLabelMaker/app/build/outputs/apk/debug/app-debug.apk
-          
+          path: app/build/outputs/apk/debug/app-debug.apk
